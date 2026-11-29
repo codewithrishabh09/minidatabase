@@ -18,6 +18,8 @@ add_executable(minidatabase
     src/catalog/row.cpp
     src/catalog/table.cpp
     src/catalog/database.cpp
+
+    src/parser/lexer.cpp
 )
 
 target_include_directories(minidatabase

@@ -1,52 +1,56 @@
 #include <iostream>
 #include <string>
-#include <vector>
 
-#include "minidatabase/catalog/column.h"
-#include "minidatabase/catalog/database.h"
-#include "minidatabase/catalog/row.h"
-#include "minidatabase/catalog/schema.h"
-#include "minidatabase/catalog/table.h"
+#include "minidatabase/parser/lexer.h"
+
+namespace {
+
+const char* token_name(minidatabase::TokenType type) {
+    using minidatabase::TokenType;
+
+    switch (type) {
+        case TokenType::CREATE: return "CREATE";
+        case TokenType::TABLE: return "TABLE";
+        case TokenType::INSERT: return "INSERT";
+        case TokenType::INTO: return "INTO";
+        case TokenType::VALUES: return "VALUES";
+        case TokenType::SELECT: return "SELECT";
+        case TokenType::FROM: return "FROM";
+        case TokenType::INT: return "INT";
+        case TokenType::STRING: return "STRING";
+        case TokenType::IDENTIFIER: return "IDENTIFIER";
+        case TokenType::NUMBER: return "NUMBER";
+        case TokenType::STRING_LITERAL: return "STRING_LITERAL";
+        case TokenType::LEFT_PAREN: return "LEFT_PAREN";
+        case TokenType::RIGHT_PAREN: return "RIGHT_PAREN";
+        case TokenType::COMMA: return "COMMA";
+        case TokenType::SEMICOLON: return "SEMICOLON";
+        case TokenType::EQUALS: return "EQUALS";
+        case TokenType::END_OF_INPUT: return "END_OF_INPUT";
+        case TokenType::UNKNOWN: return "UNKNOWN";
+        default: return "OTHER";
+    }
+}
+
+}  // namespace
 
 int main() {
     using namespace minidatabase;
 
-    Schema user_schema({
-        Column("id", DataType::INT),
-        Column("name", DataType::STRING),
-        Column("age", DataType::INT)
-    });
+    const std::string sql =
+        "CREATE TABLE users (id INT, name STRING);";
 
-    Table users("users", std::move(user_schema));
+    Lexer lexer(sql);
 
-    users.insert(Row({
-        1,
-        std::string("Rishabh"),
-        21
-    }));
+    const auto tokens = lexer.tokenize();
 
-    users.insert(Row({
-        2,
-        std::string("Rahul"),
-        22
-    }));
-
-    Database database;
-
-    database.create_table(std::move(users));
-
-    std::cout << "MiniDatabase v0.1.0\n";
-    std::cout << "Table: "
-              << database.get_table("users").name()
-              << '\n';
-
-    std::cout << "Columns: "
-              << database.get_table("users").schema().column_count()
-              << '\n';
-
-    std::cout << "Rows: "
-              << database.get_table("users").row_count()
-              << '\n';
+    for (const Token& token : tokens) {
+        std::cout
+            << token_name(token.type)
+            << "  '"
+            << token.lexeme
+            << "'\n";
+    }
 
     return 0;
 }
