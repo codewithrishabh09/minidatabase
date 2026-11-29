@@ -1,7 +1,10 @@
 #pragma once
-
-#include <memory>
 #include <string>
+#include <variant>
+#include <vector>
+
+#include <string>
+#include <variant>
 #include <vector>
 
 #include "minidatabase/catalog/data_type.h"
