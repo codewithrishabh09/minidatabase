@@ -21,6 +21,8 @@ add_executable(minidatabase
 
     src/parser/lexer.cpp
     src/parser/parser.cpp
+
+    src/execution/query_executor.cpp
 )
 
 target_include_directories(minidatabase
