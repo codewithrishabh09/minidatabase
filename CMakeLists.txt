@@ -23,6 +23,11 @@ add_executable(minidatabase
     src/parser/parser.cpp
 
     src/execution/query_executor.cpp
+
+    src/storage/disk_manager.cpp
+
+    src/storage/disk_manager.cpp
+
 )
 
 target_include_directories(minidatabase
