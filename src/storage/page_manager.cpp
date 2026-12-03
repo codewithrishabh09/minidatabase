@@ -1,5 +1,6 @@
 #include "minidatabase/storage/page_manager.h"
 
+#include <algorithm>
 #include <stdexcept>
 #include <string>
 
