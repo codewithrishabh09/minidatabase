@@ -25,9 +25,9 @@ add_executable(minidatabase
     src/execution/query_executor.cpp
 
     src/storage/disk_manager.cpp
-
-    src/storage/disk_manager.cpp
-
+    src/storage/page.cpp
+    src/storage/record.cpp
+    src/storage/page_manager.cpp
 )
 
 target_include_directories(minidatabase
