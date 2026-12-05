@@ -2,73 +2,78 @@
 #include <iostream>
 #include <string>
 
+#include "minidatabase/storage/buffer_manager.h"
 #include "minidatabase/storage/disk_manager.h"
-#include "minidatabase/storage/page.h"
 #include "minidatabase/storage/page_manager.h"
 
 int main() {
     using namespace minidatabase;
 
-    try {
-        const std::string database_path =
-            "data/minidatabase.db";
+    const std::string database_path =
+        "data/minidatabase.db";
 
-        DiskManager disk(database_path);
+    DiskManager disk(database_path);
+    PageManager page_manager(disk);
 
-        PageManager page_manager(disk);
+    BufferManager buffer_manager(
+        page_manager,
+        2
+    );
 
-        Page page;
+    // Page 0
+    Page& page0 =
+        buffer_manager.fetch_page(0);
 
-        page.set_id(0);
+    const std::string message0 =
+        "Page zero";
 
-        const std::string message =
-            "Hello from MiniDatabase Page";
+    std::copy(
+        message0.begin(),
+        message0.end(),
+        reinterpret_cast<char*>(
+            page0.data().data()
+        )
+    );
 
-        auto& data = page.data();
+    buffer_manager.unpin_page(
+        0,
+        true
+    );
 
-        std::copy(
-            message.begin(),
-            message.end(),
-            reinterpret_cast<char*>(data.data())
-        );
+    // Page 1
+    Page& page1 =
+        buffer_manager.fetch_page(1);
 
-        page.set_dirty(true);
+    const std::string message1 =
+        "Page one";
 
-        page_manager.write_page(page);
+    std::copy(
+        message1.begin(),
+        message1.end(),
+        reinterpret_cast<char*>(
+            page1.data().data()
+        )
+    );
 
-        const Page loaded_page =
-            page_manager.read_page(0);
+    buffer_manager.unpin_page(
+        1,
+        true
+    );
 
-        const std::string loaded_message(
-            reinterpret_cast<const char*>(
-                loaded_page.data().data()
-            ),
-            message.size()
-        );
+    std::cout
+        << "Buffer pool size: "
+        << buffer_manager.pool_size()
+        << '\n';
 
-        std::cout
-            << "Page ID: "
-            << loaded_page.id()
-            << '\n';
+    std::cout
+        << "Cached pages: "
+        << buffer_manager.cached_page_count()
+        << '\n';
 
-        std::cout
-            << "Message: "
-            << loaded_message
-            << '\n';
+    buffer_manager.flush_all();
 
-        std::cout
-            << "Page size: "
-            << PAGE_SIZE
-            << " bytes\n";
-
-        std::cout
-            << "Page count: "
-            << page_manager.page_count()
-            << '\n';
-    } catch (const std::exception& error) {
-        std::cout << "Error: " << error.what() << '\n';
-        return 1;
-    }
+    std::cout
+        << "All dirty pages flushed.\n";
 
     return 0;
 }
