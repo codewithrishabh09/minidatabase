@@ -32,23 +32,26 @@ Page PageManager::read_page(PageId page_id) {
         static_cast<std::size_t>(page_id) *
         PAGE_SIZE;
 
-    if (offset + PAGE_SIZE >
-        disk_manager_.file_size()) {
-        throw std::out_of_range(
-            "Page does not exist: " +
-            std::to_string(page_id)
-        );
+    const std::size_t file_size =
+        disk_manager_.file_size();
+
+    Page page;
+    page.set_id(page_id);
+
+    // Page is beyond the end of the file: return a blank page.
+    if (offset >= file_size) {
+        return page;
     }
+
+    // Read only the bytes that exist (the last page may be partial).
+    const std::size_t bytes_to_read =
+        std::min<std::size_t>(PAGE_SIZE, file_size - offset);
 
     const std::string bytes =
         disk_manager_.read_bytes(
             offset,
-            PAGE_SIZE
+            bytes_to_read
         );
-
-    Page page;
-
-    page.set_id(page_id);
 
     auto& page_data = page.data();
 
