@@ -30,6 +30,8 @@ add_executable(minidatabase
     src/storage/page_manager.cpp
     src/storage/buffer_frame.cpp
     src/storage/buffer_manager.cpp
+
+    src/index/b_plus_tree_node.cpp
 )
 
 target_include_directories(minidatabase
