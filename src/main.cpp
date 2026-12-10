@@ -1,79 +1,39 @@
-#include <algorithm>
 #include <iostream>
-#include <string>
 
-#include "minidatabase/storage/buffer_manager.h"
-#include "minidatabase/storage/disk_manager.h"
-#include "minidatabase/storage/page_manager.h"
+#include "minidatabase/index/b_plus_tree.h"
 
 int main() {
     using namespace minidatabase;
 
-    const std::string database_path =
-        "data/minidatabase.db";
+    try {
+        BPlusTree tree(4);
 
-    DiskManager disk(database_path);
-    PageManager page_manager(disk);
+        tree.insert(30, 300);
+        tree.insert(10, 100);
+        tree.insert(20, 200);
+        tree.insert(40, 400);
 
-    BufferManager buffer_manager(
-        page_manager,
-        2
-    );
+        std::cout << "B+ Tree size: "
+                  << tree.size() << '\n';
 
-    // Page 0
-    Page& page0 =
-        buffer_manager.fetch_page(0);
+        std::cout << "Contains 20: "
+                  << (tree.contains(20) ? "yes" : "no")
+                  << '\n';
 
-    const std::string message0 =
-        "Page zero";
+        std::cout << "Contains 99: "
+                  << (tree.contains(99) ? "yes" : "no")
+                  << '\n';
 
-    std::copy(
-        message0.begin(),
-        message0.end(),
-        reinterpret_cast<char*>(
-            page0.data().data()
-        )
-    );
+        const auto result = tree.search(30);
 
-    buffer_manager.unpin_page(
-        0,
-        true
-    );
-
-    // Page 1
-    Page& page1 =
-        buffer_manager.fetch_page(1);
-
-    const std::string message1 =
-        "Page one";
-
-    std::copy(
-        message1.begin(),
-        message1.end(),
-        reinterpret_cast<char*>(
-            page1.data().data()
-        )
-    );
-
-    buffer_manager.unpin_page(
-        1,
-        true
-    );
-
-    std::cout
-        << "Buffer pool size: "
-        << buffer_manager.pool_size()
-        << '\n';
-
-    std::cout
-        << "Cached pages: "
-        << buffer_manager.cached_page_count()
-        << '\n';
-
-    buffer_manager.flush_all();
-
-    std::cout
-        << "All dirty pages flushed.\n";
+        if (result.has_value()) {
+            std::cout << "Key 30 -> Record "
+                      << result.value() << '\n';
+        }
+    } catch (const std::exception& error) {
+        std::cout << "Error: " << error.what() << '\n';
+        return 1;
+    }
 
     return 0;
 }
