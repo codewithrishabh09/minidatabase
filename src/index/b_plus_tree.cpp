@@ -2,26 +2,44 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 
 namespace minidatabase {
 
 BPlusTree::BPlusTree(std::size_t leaf_capacity)
     : leaf_capacity_(leaf_capacity),
-      root_(nullptr),
+      next_node_id_(1),
+      root_page_id_(0),
+      nodes_(),
       size_(0) {
-    if (leaf_capacity_ == 0) {
+    if (leaf_capacity_ < 2) {
         throw std::invalid_argument(
-            "B+ Tree leaf capacity must be greater than zero");
+            "B+ Tree leaf capacity must be at least 2");
     }
 }
 
+BPlusTreeNode* BPlusTree::create_node(BPlusTreeNodeType type) {
+    const NodePageId node_id = next_node_id_++;
+
+    auto node = std::make_unique<BPlusTreeNode>(type);
+    node->set_page_id(node_id);
+
+    BPlusTreeNode* node_ptr = node.get();
+
+    nodes_.emplace(node_id, std::move(node));
+
+    return node_ptr;
+}
+
 void BPlusTree::insert(IndexKey key, RecordId record_id) {
-    if (!root_) {
-        root_ = std::make_unique<BPlusTreeNode>(
+    if (root_page_id_ == 0) {
+        BPlusTreeNode* root = create_node(
             BPlusTreeNodeType::LEAF);
 
-        root_->keys().push_back(key);
-        root_->record_ids().push_back(record_id);
+        root_page_id_ = root->page_id();
+
+        root->keys().push_back(key);
+        root->record_ids().push_back(record_id);
 
         ++size_;
         return;
@@ -54,6 +72,10 @@ void BPlusTree::insert(IndexKey key, RecordId record_id) {
         record_id);
 
     ++size_;
+
+    if (leaf->key_count() > leaf_capacity_) {
+        split_leaf(leaf);
+    }
 }
 
 std::optional<RecordId> BPlusTree::search(IndexKey key) const {
@@ -93,11 +115,12 @@ std::size_t BPlusTree::size() const {
 }
 
 BPlusTreeNode* BPlusTree::find_leaf(IndexKey key) {
-    if (!root_) {
+    if (root_page_id_ == 0) {
         return nullptr;
     }
 
-    BPlusTreeNode* current = root_.get();
+    BPlusTreeNode* current =
+        nodes_.at(root_page_id_).get();
 
     while (!current->is_leaf()) {
         const auto iterator = std::upper_bound(
@@ -114,21 +137,22 @@ BPlusTreeNode* BPlusTree::find_leaf(IndexKey key) {
                 "B+ Tree internal node has invalid child index");
         }
 
-        // Internal-node child page IDs are not yet materialized
-        // into separate node objects in this in-memory stage.
-        throw std::runtime_error(
-            "Internal B+ Tree traversal is not implemented yet");
+        const NodePageId child_page_id =
+            current->children().at(child_index);
+
+        current = nodes_.at(child_page_id).get();
     }
 
     return current;
 }
 
 const BPlusTreeNode* BPlusTree::find_leaf(IndexKey key) const {
-    if (!root_) {
+    if (root_page_id_ == 0) {
         return nullptr;
     }
 
-    const BPlusTreeNode* current = root_.get();
+    const BPlusTreeNode* current =
+        nodes_.at(root_page_id_).get();
 
     while (!current->is_leaf()) {
         const auto iterator = std::upper_bound(
@@ -145,11 +169,73 @@ const BPlusTreeNode* BPlusTree::find_leaf(IndexKey key) const {
                 "B+ Tree internal node has invalid child index");
         }
 
-        throw std::runtime_error(
-            "Internal B+ Tree traversal is not implemented yet");
+        const NodePageId child_page_id =
+            current->children().at(child_index);
+
+        current = nodes_.at(child_page_id).get();
     }
 
     return current;
+}
+
+void BPlusTree::split_leaf(BPlusTreeNode* leaf) {
+    BPlusTreeNode* right_leaf = create_node(
+        BPlusTreeNodeType::LEAF);
+
+    const std::size_t split_position =
+        leaf->key_count() / 2;
+
+    right_leaf->keys().assign(
+        leaf->keys().begin() +
+            static_cast<std::ptrdiff_t>(split_position),
+        leaf->keys().end());
+
+    right_leaf->record_ids().assign(
+        leaf->record_ids().begin() +
+            static_cast<std::ptrdiff_t>(split_position),
+        leaf->record_ids().end());
+
+    leaf->keys().erase(
+        leaf->keys().begin() +
+            static_cast<std::ptrdiff_t>(split_position),
+        leaf->keys().end());
+
+    leaf->record_ids().erase(
+        leaf->record_ids().begin() +
+            static_cast<std::ptrdiff_t>(split_position),
+        leaf->record_ids().end());
+
+    right_leaf->set_next_leaf(leaf->next_leaf());
+    right_leaf->set_previous_leaf(leaf->page_id());
+
+    if (leaf->next_leaf() != 0) {
+        BPlusTreeNode* old_next =
+            nodes_.at(leaf->next_leaf()).get();
+
+        old_next->set_previous_leaf(
+            right_leaf->page_id());
+    }
+
+    leaf->set_next_leaf(right_leaf->page_id());
+
+    // The root is currently a leaf.
+    // Parent/internal-node creation will be implemented
+    // in the next B+ Tree step.
+    if (leaf->page_id() == root_page_id_) {
+        BPlusTreeNode* new_root = create_node(
+            BPlusTreeNodeType::INTERNAL);
+
+        new_root->keys().push_back(
+            right_leaf->keys().front());
+
+        new_root->children().push_back(
+            leaf->page_id());
+
+        new_root->children().push_back(
+            right_leaf->page_id());
+
+        root_page_id_ = new_root->page_id();
+    }
 }
 
 }  // namespace minidatabase
