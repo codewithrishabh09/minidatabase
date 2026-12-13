@@ -5,45 +5,45 @@
 int main() {
     using namespace minidatabase;
 
-    BPlusTree tree(4);
+    BPlusTree tree(4, 3);
 
-    tree.insert(10, 100);
-    tree.insert(20, 200);
-    tree.insert(30, 300);
-    tree.insert(40, 400);
-
-    std::cout << "Before split\n";
-    std::cout << "Tree size: "
-              << tree.size() << '\n';
-
-    tree.insert(50, 500);
-
-    std::cout << "\nAfter split\n";
-    std::cout << "Tree size: "
-              << tree.size() << '\n';
-
-    std::cout << "Contains 10: "
-              << (tree.contains(10) ? "yes" : "no")
-              << '\n';
-
-    std::cout << "Contains 30: "
-              << (tree.contains(30) ? "yes" : "no")
-              << '\n';
-
-    std::cout << "Contains 50: "
-              << (tree.contains(50) ? "yes" : "no")
-              << '\n';
-
-    std::cout << "Contains 99: "
-              << (tree.contains(99) ? "yes" : "no")
-              << '\n';
-
-    const auto result = tree.search(50);
-
-    if (result.has_value()) {
-        std::cout << "Key 50 -> Record "
-                  << result.value() << '\n';
+    for (IndexKey key = 10; key <= 100; key += 10) {
+        tree.insert(
+            key,
+            static_cast<RecordId>(key * 10));
     }
+
+    std::cout << "B+ Tree size: "
+              << tree.size() << '\n';
+
+    const IndexKey keys_to_check[] = {
+        10,
+        30,
+        50,
+        70,
+        90,
+        100
+    };
+
+    for (IndexKey key : keys_to_check) {
+        const auto result = tree.search(key);
+
+        if (result.has_value()) {
+            std::cout << "Key "
+                      << key
+                      << " -> Record "
+                      << result.value()
+                      << '\n';
+        } else {
+            std::cout << "Key "
+                      << key
+                      << " -> NOT FOUND\n";
+        }
+    }
+
+    std::cout << "Contains 999: "
+              << (tree.contains(999) ? "yes" : "no")
+              << '\n';
 
     return 0;
 }
