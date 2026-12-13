@@ -5,34 +5,44 @@
 int main() {
     using namespace minidatabase;
 
-    try {
-        BPlusTree tree(4);
+    BPlusTree tree(4);
 
-        tree.insert(30, 300);
-        tree.insert(10, 100);
-        tree.insert(20, 200);
-        tree.insert(40, 400);
+    tree.insert(10, 100);
+    tree.insert(20, 200);
+    tree.insert(30, 300);
+    tree.insert(40, 400);
 
-        std::cout << "B+ Tree size: "
-                  << tree.size() << '\n';
+    std::cout << "Before split\n";
+    std::cout << "Tree size: "
+              << tree.size() << '\n';
 
-        std::cout << "Contains 20: "
-                  << (tree.contains(20) ? "yes" : "no")
-                  << '\n';
+    tree.insert(50, 500);
 
-        std::cout << "Contains 99: "
-                  << (tree.contains(99) ? "yes" : "no")
-                  << '\n';
+    std::cout << "\nAfter split\n";
+    std::cout << "Tree size: "
+              << tree.size() << '\n';
 
-        const auto result = tree.search(30);
+    std::cout << "Contains 10: "
+              << (tree.contains(10) ? "yes" : "no")
+              << '\n';
 
-        if (result.has_value()) {
-            std::cout << "Key 30 -> Record "
-                      << result.value() << '\n';
-        }
-    } catch (const std::exception& error) {
-        std::cout << "Error: " << error.what() << '\n';
-        return 1;
+    std::cout << "Contains 30: "
+              << (tree.contains(30) ? "yes" : "no")
+              << '\n';
+
+    std::cout << "Contains 50: "
+              << (tree.contains(50) ? "yes" : "no")
+              << '\n';
+
+    std::cout << "Contains 99: "
+              << (tree.contains(99) ? "yes" : "no")
+              << '\n';
+
+    const auto result = tree.search(50);
+
+    if (result.has_value()) {
+        std::cout << "Key 50 -> Record "
+                  << result.value() << '\n';
     }
 
     return 0;
