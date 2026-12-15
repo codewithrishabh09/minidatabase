@@ -70,3 +70,24 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
             -Wpedantic
     )
 endif()
+
+# B+ Tree page serialization tests (separate executable)
+add_executable(b_plus_tree_page_tests
+    tests/test_b_plus_tree_page.cpp
+    src/index/b_plus_tree_page.cpp
+    src/index/b_plus_tree_node.cpp
+)
+
+target_include_directories(b_plus_tree_page_tests
+    PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(b_plus_tree_page_tests
+        PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+    )
+endif()
