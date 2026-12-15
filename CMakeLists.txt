@@ -33,6 +33,7 @@ add_executable(minidatabase
 
     src/index/b_plus_tree_node.cpp
     src/index/b_plus_tree.cpp
+    src/index/b_plus_tree_page.cpp
 )
 
 target_include_directories(minidatabase
