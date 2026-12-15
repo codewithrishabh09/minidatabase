@@ -76,6 +76,7 @@ add_executable(b_plus_tree_page_tests
     tests/test_b_plus_tree_page.cpp
     src/index/b_plus_tree_page.cpp
     src/index/b_plus_tree_node.cpp
+    src/storage/page.cpp
 )
 
 target_include_directories(b_plus_tree_page_tests
