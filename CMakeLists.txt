@@ -93,3 +93,30 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
             -Wpedantic
     )
 endif()
+
+# B+ Tree storage tests (separate executable)
+add_executable(b_plus_tree_storage_tests
+    tests/test_b_plus_tree_storage.cpp
+    src/index/b_plus_tree_storage.cpp
+    src/index/b_plus_tree_page.cpp
+    src/index/b_plus_tree_node.cpp
+    src/storage/buffer_manager.cpp
+    src/storage/buffer_frame.cpp
+    src/storage/page_manager.cpp
+    src/storage/page.cpp
+    src/storage/disk_manager.cpp
+)
+
+target_include_directories(b_plus_tree_storage_tests
+    PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(b_plus_tree_storage_tests
+        PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+    )
+endif()
