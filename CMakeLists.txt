@@ -120,3 +120,24 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
             -Wpedantic
     )
 endif()
+
+# B+ Tree metadata tests (separate executable)
+add_executable(b_plus_tree_metadata_tests
+    tests/test_b_plus_tree_metadata.cpp
+    src/index/b_plus_tree_metadata.cpp
+    src/index/b_plus_tree_node.cpp
+)
+
+target_include_directories(b_plus_tree_metadata_tests
+    PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(b_plus_tree_metadata_tests
+        PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+    )
+endif()
